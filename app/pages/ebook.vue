@@ -76,11 +76,12 @@ function toggleDetail(id: string) {
         :class="{ 'is-open': terbuka === item.id }"
       >
         <div class="ebook-head">
-          <div class="ebook-cover" :class="`tone-${item.warnaCover}`" aria-hidden="true">
-            <span class="ebook-cover-label">{{ item.labelCover }}</span>
-            <span class="ebook-cover-title">{{ item.judul }}</span>
-            <span class="ebook-cover-foot">Sukses Kuliah · E-book</span>
-          </div>
+          <img
+            :src="item.coverImage"
+            :alt="`Sampul ${item.judul}`"
+            class="ebook-cover-img"
+            loading="lazy"
+          >
 
           <div class="ebook-meta">
             <span class="section-tag">{{ item.kategori }}</span>
@@ -88,7 +89,12 @@ function toggleDetail(id: string) {
             <p class="help">{{ item.subjudul }}</p>
             <p class="ebook-format">{{ item.format }}</p>
 
-            <div class="btn-row" style="margin-top:4px">
+            <div class="ebook-price-wrap">
+              <span v-if="item.hargaCoret" class="price-old">{{ item.hargaCoret }}</span>
+              <span class="price" :class="{ 'price-free': item.harga === 'Gratis' }">{{ item.harga }}</span>
+            </div>
+
+            <div class="btn-row">
               <a
                 v-if="urlBeli(item)"
                 class="btn primary"

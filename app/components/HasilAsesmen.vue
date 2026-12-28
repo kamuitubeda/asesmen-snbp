@@ -13,7 +13,8 @@ const tab = ref(0);
 const nP = computed(() => props.hasil.length);
 const urut = computed(() => [...props.hasil].sort((x, y) => y.P - x.P));
 const terbaik = computed(() => urut.value[0]!);
-const kartu = computed(() => props.hasil.map(r => ({ r, t: TIERS[tierOf(r.P)]!, g: penggerak(r), rank: urut.value.indexOf(r) + 1 })));
+// Urutkan kartu perbandingan dari peluang tertinggi ke terendah agar mudah dibaca di mobile
+const kartu = computed(() => urut.value.map((r, idx) => ({ r, t: TIERS[tierOf(r.P)]!, g: penggerak(r), rank: idx + 1 })));
 const prof = computed(() => profil(a, props.hasil[0]!));
 
 const ringkasan = computed(() => {
@@ -72,12 +73,17 @@ function esc(s: unknown) {
       <h2>{{ nP > 1 ? `Perbandingan ${nP} prodi pilihanmu` : "Peluang di prodi pilihanmu" }}</h2>
       <div class="compare">
         <div v-for="k in kartu" :key="k.r.i" class="pcard" :class="{ best: nP > 1 && k.r === terbaik }" :style="{ '--tier': k.t.color }">
-          <span v-if="nP > 1" class="rank">{{ k.r === terbaik ? "Peluang tertinggi" : `Urutan peluang ke-${k.rank}` }}</span>
+          <div class="pcard-head">
+            <span v-if="nP > 1" class="rank">{{ k.r === terbaik ? "Peluang tertinggi" : `Urutan peluang ke-${k.rank}` }}</span>
+            <span class="pill">{{ k.t.name }}</span>
+          </div>
           <div class="pcard-top">
             <div class="gauge sm" :style="{ '--p': bulat(k.r.P) }" role="img" :aria-label="`Peluang ${bulat(k.r.P)} persen`"><b>{{ bulat(k.r.P) }}<small>%</small></b></div>
-            <div style="min-width:0"><h3>{{ a["prodi" + k.r.i] }}</h3><div class="ptn">{{ a["ptn" + k.r.i] }}</div></div>
+            <div class="pcard-title">
+              <h3>{{ a["prodi" + k.r.i] }}</h3>
+              <div class="ptn">{{ a["ptn" + k.r.i] }}</div>
+            </div>
           </div>
-          <span class="pill">{{ k.t.name }}</span>
           <ul class="drivers">
             <li v-if="k.g.up"><b>Pendorong:</b> {{ k.g.up.label }} (+{{ fmt(k.g.up.eff!) }})</li>
             <li v-if="k.g.down"><b>Penahan:</b> {{ k.g.down.label }} (−{{ fmt(-k.g.down.eff!) }})</li>
@@ -154,9 +160,15 @@ function esc(s: unknown) {
       <p class="help">{{ rekomendasi.pesan }}</p>
       <div class="ebook-reco-list">
         <a v-for="b in rekomendasi.buku" :key="b.id" :href="b.defaultUrl" target="_blank" rel="noopener" class="ebook-reco-item">
-          <span class="ebook-reco-cat">{{ b.kategori }}</span>
-          <b>{{ b.judul }}</b>
-          <span class="note">{{ b.format }}</span>
+          <img :src="b.coverImage" :alt="`Sampul ${b.judul}`" class="ebook-reco-thumb" loading="lazy">
+          <div class="ebook-reco-body">
+            <span class="ebook-reco-cat">{{ b.kategori }}</span>
+            <b>{{ b.judul }}</b>
+            <div class="ebook-price-wrap">
+              <span v-if="b.hargaCoret" class="price-old">{{ b.hargaCoret }}</span>
+              <span class="ebook-reco-price" :class="{ 'price-free': b.harga === 'Gratis' }">{{ b.harga }}</span>
+            </div>
+          </div>
         </a>
       </div>
       <div class="nav">

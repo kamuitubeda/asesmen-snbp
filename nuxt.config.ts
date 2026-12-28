@@ -14,6 +14,7 @@ export default defineNuxtConfig({
         { name: "description", content: "Hitung perkiraan peluang lolos SNBP untuk 1 sampai 3 prodi secara gratis tanpa login." }
       ],
       link: [
+        { rel: "icon", type: "image/svg+xml", href: "/favicon.svg" },
         { rel: "preconnect", href: "https://fonts.googleapis.com" },
         { rel: "preconnect", href: "https://fonts.gstatic.com", crossorigin: "" },
         { rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" }
