@@ -85,6 +85,10 @@ export function analisisProdi(a: Jawaban, res: HasilProdi): { notes: Catatan[]; 
     n.push({ t: "warn", f: "Linieritas", x: "Prodi ini tidak linier dengan jurusanmu di SMA." });
     ubah.push("Pastikan prodi ini menerima lulusan dari jurusan/peminatanmu.");
   }
+  const logKetat = res.log.find(l => l.label === "Prodi sangat ketat" || l.label === "Prodi ketat");
+  const logLonggar = res.log.find(l => l.label === "Keketatan prodi longgar" || l.label === "Keketatan prodi cukup longgar");
+  if (logKetat) n.push({ t: "warn", f: "Keketatan historis", x: `Berdasarkan data SNBP (${logKetat.sub}), persaingan prodi ini tergolong ketat.` });
+  else if (logLonggar) n.push({ t: "good", f: "Keketatan historis", x: `Berdasarkan data SNBP (${logLonggar.sub}), rasio daya tampung terhadap peminat cukup longgar.` });
   if (tka === "tidak") ubah.unshift("Daftar TKA periode berikutnya. Tanpa TKA, semua pilihan berisiko.");
   if (tka === "pending") ubah.push("Hitung ulang setelah nilai TKA resmi keluar.");
   if (a.medali1 !== "Tidak Punya") ubah.push("Unggah semua sertifikat ke portofolio SNBP.");

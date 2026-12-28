@@ -1,5 +1,15 @@
 // Rumus skor peluang SNBP. Hanya berjalan di server, tidak pernah dikirim ke browser.
+// Memanfaatkan data terpadu:
+// - app/data/ptn.json: klaster PTN (Kemenristekdikti 2019), daya tampung, peminat, & keketatan historis
+// - app/data/sekolah.json: Top 1000 UTBK (Zebracross) & Top 1000 Prestasi (SIMT Kemendikdasmen)
+// - Skala resmi TKA Kemendikdasmen: 200–800 (IRT)
 import { val, opsiSah, statusTka, type Jawaban, type HasilProdi, type BarisLog } from "#shared/utils/opsi";
+import rawPtn from "../../app/data/ptn.json";
+import rawSekolah from "../../app/data/sekolah.json";
+
+type ProdiTuple = [string, number, number, number, number, number];
+interface DataPtnServer { n: string; k: 1 | 2 | 3; l?: string; p: ProdiTuple[] }
+interface DataSekolahServer { n: string; s: string; p: string; u: number | null; t: number | null }
 
 export const SKOR_TKA = {
   // Skala resmi TKA Kemendikdasmen: 200–800 (berbasis IRT, bukan persentase benar)
@@ -10,16 +20,48 @@ export const SKOR_TKA = {
   tidakIkut: 0.5
 };
 
+const KOEF_RANK: Record<string, [number, number]> = {
+  "1-100": [0.8, 0.475], "101-500": [0.775, 0.45], "501-750": [0.75, 0.425], "751-1000": [0.725, 0.4], "Tidak Masuk 1000 Besar": [0.65, 0.3]
+};
+
+const r2 = (x: number) => Math.round(x * 100) / 100;
+const norm = (s: unknown) => String(s ?? "").toLowerCase().replace(/[.,/()\-_]/g, " ").replace(/\s+/g, " ").trim();
+
 function kategoriTka(skor: number): string {
   if (skor >= 725) return "Baik · Istimewa";
   if (skor > 600) return "Baik";
   if (skor > 400) return "Memadai";
   return "Kurang";
 }
-const KOEF_RANK: Record<string, [number, number]> = {
-  "1-100": [0.8, 0.475], "101-500": [0.775, 0.45], "501-750": [0.75, 0.425], "751-1000": [0.725, 0.4], "Tidak Masuk 1000 Besar": [0.65, 0.3]
-};
-const r2 = (x: number) => Math.round(x * 100) / 100;
+
+function normSekolah(s: unknown): string {
+  return norm(s)
+    .replace(/\bsma\s+negeri\b/g, "sman")
+    .replace(/\bsma\s+n\b/g, "sman")
+    .replace(/\bsmas\b/g, "sma")
+    .replace(/\bman\s+insan\s+cendekia\b/g, "man ic");
+}
+
+// Indeks cepat di memori saat module dimuat
+const PTN_MAP = new Map<string, DataPtnServer>();
+for (const p of rawPtn as DataPtnServer[]) PTN_MAP.set(norm(p.n), p);
+
+const SEKOLAH_GANDA = new Set<string>();
+for (const s of rawSekolah as DataSekolahServer[]) {
+  if (s.u !== null && s.t !== null) {
+    SEKOLAH_GANDA.add(s.n);
+    SEKOLAH_GANDA.add(normSekolah(s.s));
+  }
+}
+
+function cariInfoProdi(namaPtn: string, namaProdi: string): { klaster: 1 | 2 | 3; dt: number; pm: number; pl: number } | null {
+  const ptn = PTN_MAP.get(norm(namaPtn));
+  if (!ptn) return null;
+  const qProdi = norm(namaProdi);
+  const hit = ptn.p.find(t => norm(t[0]) === qProdi);
+  if (!hit) return { klaster: ptn.k, dt: 0, pm: 0, pl: 0 };
+  return { klaster: ptn.k, dt: hit[3], pm: hit[4], pl: hit[5] };
+}
 
 /** Hitung peluang untuk prodi ke-i (0, 1, atau 2). */
 export function hitung(a: Jawaban, i: number): HasilProdi {
@@ -32,7 +74,13 @@ export function hitung(a: Jawaban, i: number): HasilProdi {
 
   add("Akreditasi sekolah", val("akreditasi", a.akreditasi), a.akreditasi);
   add("Ranking sekolah", val("ranking", a.ranking), a.ranking);
-  const [k1, k2] = KOEF_RANK[a.ranking];
+
+  // Bonus konsistensi reputasi bila sekolah masuk Top 1000 UTBK (Zebracross) SEKALIGUS SIMT Kemendikdasmen
+  if (SEKOLAH_GANDA.has(normSekolah(a.sekolah))) {
+    add("Reputasi ganda sekolah", 1.5, "masuk Top 1000 UTBK & SIMT", { isNew: true });
+  }
+
+  const [k1, k2] = KOEF_RANK[a.ranking] ?? KOEF_RANK["Tidak Masuk 1000 Besar"]!;
   add("Rapor di atas KKM", (a.rapor - a.kkm) * k1, `(${a.rapor} − ${a.kkm}) × ${k1}`);
   add("Mapel pendukung di atas KKM", (a.mapel - a.kkm) * k2, `(${a.mapel} − ${a.kkm}) × ${k2}`);
 
@@ -82,6 +130,23 @@ export function hitung(a: Jawaban, i: number): HasilProdi {
   if (q("alumniPtn") !== "Tidak ada") add("Alumni di prodi tujuan", val("alumniProdi", q("alumniProdi")), q("alumniProdi"), { own: true });
   mul("PTN beda provinsi", val("provinsi", q("provinsi")), "domisili", { own: true });
   mul("Prodi tidak linier", val("linier", q("linier")), "dengan jurusan SMA", { own: true });
+
+  // Faktor keketatan historis prodi & klaster PTN (dari ptn.json)
+  const info = cariInfoProdi(q("ptn"), q("prodi"));
+  if (info) {
+    if (info.pl > 0) {
+      const detail = `DT ${info.dt} / peminat ${info.pm} (${r2(info.pl)}%)`;
+      if (info.pl < 3) mul("Prodi sangat ketat", 0.9, detail, { own: true });
+      else if (info.pl < 8) mul("Prodi ketat", 0.95, detail, { own: true });
+      else if (info.pl >= 35) add("Keketatan prodi longgar", 4, detail, { own: true });
+      else if (info.pl >= 20) add("Keketatan prodi cukup longgar", 2, detail, { own: true });
+    }
+    if (info.klaster === 1 && selisih < 3) {
+      mul("Persaingan PTN Klaster 1", 0.96, "rujukan Kemenristekdikti", { own: true });
+    } else if (info.klaster === 3) {
+      add("Persaingan PTN Klaster 3", 1.5, "persaingan nasional relatif lebih rendah", { own: true });
+    }
+  }
 
   if (P > 100) { P = 90 + Math.max(0, selisih); log.push({ label: "Penyesuaian skor > 100", sub: "90 + selisih rapor", d: null }); }
   P = Math.max(1, Math.min(99, P));

@@ -2,6 +2,7 @@ node_modules
 .nuxt
 .output
 .data
-data
+/data
+app/data/snbp-raw.json
 .env
 *.log
