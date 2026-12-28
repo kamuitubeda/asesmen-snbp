@@ -358,6 +358,69 @@ table.data { width: 100%; border-collapse: collapse; font-size: 14px; }
 .ebook-faq { display: flex; flex-direction: column; gap: 14px; }
 .ebook-faq details:first-child { border-top: 0; padding-top: 0; }
 
+/* Autocomplete sekolah */
+.school-picker { position: relative; display: flex; flex-direction: column; gap: 10px; }
+.school-list {
+  list-style: none;
+  margin: -4px 0 0;
+  padding: 6px;
+  border: 1.5px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+  max-height: 280px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.school-item {
+  padding: 10px 12px;
+  border-radius: 8px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  transition: background .12s;
+}
+.school-item:hover { background: var(--brand-soft); }
+.school-name { font-weight: 600; font-size: 14.5px; color: var(--ink); }
+.school-sub { font-size: 12.5px; color: var(--muted); font-family: var(--font-num); }
+.school-rank { color: var(--brand); font-weight: 700; }
+.school-detect {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 8px;
+  font-size: 13.5px;
+  border-left: 3px solid var(--line);
+  background: var(--bg);
+  color: var(--ink);
+}
+.school-detect.is-found { border-left-color: var(--good); background: var(--brand-soft); }
+.school-detect.is-none { border-left-color: var(--muted); }
+
+/* Dropdown PTN & Prodi */
+.combo-span { grid-column: 1 / -1; }
+.ptn-item { flex-direction: row; align-items: center; gap: 10px; }
+.ptn-logo {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  object-fit: contain;
+  border-radius: 6px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  padding: 2px;
+}
+.ptn-logo-fallback {
+  display: grid;
+  place-items: center;
+  font-size: 10.5px;
+  font-weight: 800;
+  color: var(--brand);
+  background: var(--brand-soft);
+}
+.ptn-info { min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+
 @media (max-width: 520px) {
   .ebook-head { grid-template-columns: 1fr; }
   .ebook-cover { aspect-ratio: auto; min-height: 112px; }

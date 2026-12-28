@@ -2,11 +2,20 @@
 import { val, opsiSah, statusTka, type Jawaban, type HasilProdi, type BarisLog } from "#shared/utils/opsi";
 
 export const SKOR_TKA = {
-  netral: 55, perPoin: 0.25, maxBonus: 8, maxPenalti: -5,
-  // selisih (rata-rata rapor − rata-rata TKA) → faktor pengali
+  // Skala resmi TKA Kemendikdasmen: 200–800 (berbasis IRT, bukan persentase benar)
+  // Kurang: 200–400, Memadai: >400–600, Baik: >600–800 (Istimewa: ≥725)
+  min: 200, max: 800, netral: 500, perPoin: 0.036, maxBonus: 8, maxPenalti: -5,
+  // selisih (rata-rata rapor − TKA setara skala 0–100) → faktor pengali
   konsistensi: [{ maxGap: 20, f: 1.0 }, { maxGap: 30, f: 0.96 }, { maxGap: 40, f: 0.92 }, { maxGap: Infinity, f: 0.88 }],
   tidakIkut: 0.5
 };
+
+function kategoriTka(skor: number): string {
+  if (skor >= 725) return "Baik · Istimewa";
+  if (skor > 600) return "Baik";
+  if (skor > 400) return "Memadai";
+  return "Kurang";
+}
 const KOEF_RANK: Record<string, [number, number]> = {
   "1-100": [0.8, 0.475], "101-500": [0.775, 0.45], "501-750": [0.75, 0.425], "751-1000": [0.725, 0.4], "Tidak Masuk 1000 Besar": [0.65, 0.3]
 };
@@ -48,10 +57,17 @@ export function hitung(a: Jawaban, i: number): HasilProdi {
   } else {
     const t = SKOR_TKA;
     tkaAvg = (a.tkaIndo + a.tkaMtk + a.tkaIng + a.tkaP1 + a.tkaP2) / 5;
-    add("Mutu nilai TKA", Math.max(t.maxPenalti, Math.min(t.maxBonus, (tkaAvg - t.netral) * t.perPoin)), `rata-rata ${r2(tkaAvg)}`, { isNew: true });
-    const gap = a.rapor - tkaAvg;
+    // Konversi linear skala TKA 200–800 ke indeks setara 0–100 khusus untuk pembanding rapor
+    const tkaSetara = (tkaAvg - t.min) / ((t.max - t.min) / 100);
+    add(
+      "Mutu nilai TKA",
+      Math.max(t.maxPenalti, Math.min(t.maxBonus, (tkaAvg - t.netral) * t.perPoin)),
+      `rata-rata ${r2(tkaAvg)} (${kategoriTka(tkaAvg)})`,
+      { isNew: true }
+    );
+    const gap = a.rapor - tkaSetara;
     tkaF = t.konsistensi.find(c => gap <= c.maxGap)!.f;
-    mul("Konsistensi rapor vs TKA", tkaF, `rapor − TKA = ${r2(gap)}`, { isNew: true });
+    mul("Konsistensi rapor vs TKA", tkaF, `rapor ${r2(a.rapor)} vs TKA setara ${r2(tkaSetara)}`, { isNew: true });
     const rel = val("relevan", q("tkaRelevan"));
     if (rel === "ya") add("Mapel pilihan TKA relevan", 2, "keduanya sesuai prodi", { isNew: true, own: true });
     else if (rel === "sebagian") add("Mapel pilihan TKA relevan", 1, "satu sesuai prodi", { isNew: true, own: true });
@@ -88,8 +104,8 @@ export function validasiJawaban(a: Jawaban, n: number): string | null {
   ];
   const adaTka = statusTka(a) !== "tidak";
   if (adaTka) cek.push(
-    angka("tkaIndo", 0, 100, "TKA Bahasa Indonesia"), angka("tkaMtk", 0, 100, "TKA Matematika"), angka("tkaIng", 0, 100, "TKA Bahasa Inggris"),
-    angka("tkaP1", 0, 100, "TKA mapel pilihan 1"), angka("tkaP2", 0, 100, "TKA mapel pilihan 2"));
+    angka("tkaIndo", 200, 800, "TKA Bahasa Indonesia"), angka("tkaMtk", 200, 800, "TKA Matematika"), angka("tkaIng", 200, 800, "TKA Bahasa Inggris"),
+    angka("tkaP1", 200, 800, "TKA mapel pilihan 1"), angka("tkaP2", 200, 800, "TKA mapel pilihan 2"));
   if (a.medali1 !== "Tidak Punya") cek.push(pilih("medali2", "medali2", "Prestasi kedua"));
   for (let i = 0; i < n; i++) {
     const p = `Prodi ${i + 1}: `;

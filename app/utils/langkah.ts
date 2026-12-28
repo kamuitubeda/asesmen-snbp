@@ -21,9 +21,12 @@ export function buatLangkah(links: { rankingSekolah: string; prediksiProdi: stri
     { id: "identitas", tag: "Identitas", title: "Kenalan dulu, yuk", items: [
       { k: "namaDepan", label: "Nama depan", type: "text", ph: "Nama depan kamu" },
       { k: "namaBelakang", label: "Nama belakang", type: "text", ph: "Nama belakang kamu", optional: true }] },
-    { id: "sekolah", tag: "Sekolah", title: "Asal sekolah", items: [{ k: "sekolah", label: "Nama sekolah", type: "text", ph: "Contoh: SMAN 1 Yogyakarta" }] },
+    { id: "sekolah", tag: "Sekolah", title: "Asal sekolah",
+      help: "Ketik nama sekolah atau NPSN. Jika sekolahmu ada di daftar Top 1000 (Zebracross UTBK atau SIMT Kemendikdasmen), ranking akan terisi otomatis.",
+      items: [{ k: "sekolah", label: "Nama sekolah", type: "text", ph: "Contoh: SMAN 1 Yogyakarta atau 20403162" }] },
     { id: "akreditasi", tag: "Sekolah", title: "Akreditasi sekolah kamu", items: [pilihan("akreditasi", "", "akreditasi")] },
-    { id: "ranking", tag: "Sekolah", title: "Berapa ranking sekolahmu?", help: `Silakan cek dulu di ${tautan(links.rankingSekolah, "daftar 1000 SMA teratas")}.`,
+    { id: "ranking", tag: "Sekolah", title: "Berapa ranking sekolahmu?",
+      help: `Diisi otomatis dari pencarian sekolahmu. Referensi: ${tautan(links.rankingSekolah, "Zebracross Top 1000")} &amp; ${tautan("https://simt.kemendikdasmen.go.id/prestasi-sekolah?jenjang_pendidikan=SMA", "SIMT Kemendikdasmen")}.`,
       items: [pilihan("ranking", "", "ranking")] },
     { id: "nilai", tag: "Nilai rapor", title: "Nilai rapor kamu",
       help: "Rata-rata semester 1–5. Boleh pakai koma, misalnya 89,56. Mapel pendukung diisi untuk rumpun prodi yang kamu incar.", items: [
@@ -34,13 +37,13 @@ export function buatLangkah(links: { rankingSekolah: string; prediksiProdi: stri
       help: "Sejak SNBP 2026, siswa wajib ikut TKA. Nilainya dipakai sebagai pembanding (validator) nilai rapor.",
       items: [pilihan("tkaIkut", "", "tkaIkut")] },
     { id: "tkaNilai", tag: "Tes Kemampuan Akademik", title: "Masukkan nilai TKA kamu",
-      help: "Skala 0–100 sesuai sertifikat hasil TKA. Kalau hasil belum keluar, isi perkiraan dari tryout terakhir.",
+      help: "Skala <b>200–800</b> sesuai sertifikat hasil TKA Kemendikdasmen (Kurang: 200–400, Memadai: &gt;400–600, Baik: &gt;600–800, Istimewa: ≥725). Jika hasil belum keluar, isi perkiraan dari tryout terakhir.",
       show: tkaAda, cls: "two", items: [
-        { k: "tkaIndo", label: "Bahasa Indonesia", type: "num", ph: "78", min: 0, max: 100 },
-        { k: "tkaMtk", label: "Matematika", type: "num", ph: "65", min: 0, max: 100 },
-        { k: "tkaIng", label: "Bahasa Inggris", type: "num", ph: "70", min: 0, max: 100 },
-        { k: "tkaP1", label: "Mapel pilihan 1", type: "num", ph: "72", min: 0, max: 100 },
-        { k: "tkaP2", label: "Mapel pilihan 2", type: "num", ph: "68", min: 0, max: 100 }] },
+        { k: "tkaIndo", label: "Bahasa Indonesia", type: "num", ph: "580", min: 200, max: 800 },
+        { k: "tkaMtk", label: "Matematika", type: "num", ph: "520", min: 200, max: 800 },
+        { k: "tkaIng", label: "Bahasa Inggris", type: "num", ph: "560", min: 200, max: 800 },
+        { k: "tkaP1", label: "Mapel pilihan 1", type: "num", ph: "610", min: 200, max: 800 },
+        { k: "tkaP2", label: "Mapel pilihan 2", type: "num", ph: "590", min: 200, max: 800 }] },
     { id: "eligible", tag: "Eligible", title: "Kamu eligible peringkat berapa di sekolah?", items: [pilihan("eligible", "", "eligible")] },
     { id: "medali1", tag: "Prestasi", title: "Medali atau sertifikat terbaikmu?", items: [pilihan("medali1", "", "medali1")] },
     { id: "medali2", tag: "Prestasi", title: "Medali atau sertifikat kedua?", show: a => a.medali1 !== "Tidak Punya", items: [pilihan("medali2", "", "medali2")] },
@@ -53,7 +56,7 @@ export function buatLangkah(links: { rankingSekolah: string; prediksiProdi: stri
     const tag = `Prodi ${i + 1}`;
     L.push(
       { id: `p${i}a`, prodi: i, tag, show: on, title: `Prodi pilihan ke-${i + 1}`, cls: "two",
-        help: `Nilai prediksi diambil dari ${tautan(links.prediksiProdi, "tabel prediksi")}: rapor dari <b>kolom kedua dari kanan</b>, mapel pendukung dari <b>kolom paling kanan</b>.`,
+        help: `Pilih PTN dan prodi dari daftar — prediksi nilai rapor &amp; mapel pendukung akan terisi otomatis berdasarkan peminat, daya tampung, keketatan, dan klaster PTN (tetap bisa kamu sesuaikan manual, atau bandingkan dengan ${tautan(links.prediksiProdi, "tabel prediksi")}).`,
         items: [
           { k: `ptn${i}`, label: "PTN", type: "text", ph: "Contoh: Universitas Gadjah Mada" },
           { k: `prodi${i}`, label: "Prodi", type: "text", ph: "Contoh: Teknik Informatika" },

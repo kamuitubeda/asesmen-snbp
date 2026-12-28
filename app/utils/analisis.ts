@@ -35,8 +35,12 @@ export function profil(a: Jawaban, res: HasilProdi): Catatan[] {
   else n.push({ t: "", f: "Sekolah", x: `Sekolahmu masuk ranking ${a.ranking} nasional, cukup membantu tapi bukan pendorong utama.` });
   const tka = statusTka(a);
   if (tka === "tidak") n.push({ t: "bad", f: "TKA", x: "Kamu belum punya hasil TKA, padahal TKA wajib untuk SNBP. Ini hal pertama yang harus kamu bereskan." });
-  else if (res.tkaF < 1) n.push({ t: "warn", f: "TKA", x: `Rata-rata TKA-mu ${fmt(res.tkaAvg!)}, jauh di bawah rata-rata rapor. PTN bisa meragukan nilai rapormu, dan ini menurunkan peluang di semua prodi.` });
-  else n.push({ t: "good", f: "TKA", x: `Rata-rata TKA-mu ${fmt(res.tkaAvg!)} dan sejalan dengan rapor, jadi nilai rapormu terlihat bisa dipercaya.` });
+  else {
+    const avg = res.tkaAvg!;
+    const kat = avg >= 725 ? "Baik (Istimewa)" : avg > 600 ? "Baik" : avg > 400 ? "Memadai" : "Kurang";
+    if (res.tkaF < 1) n.push({ t: "warn", f: "TKA", x: `Rata-rata TKA-mu ${fmt(avg)} (${kat}, skala 200–800), relatif di bawah capaian rapormu. PTN bisa meninjau ulang konsistensi nilai rapor.` });
+    else n.push({ t: "good", f: "TKA", x: `Rata-rata TKA-mu ${fmt(avg)} (${kat}, skala 200–800) dan sejalan dengan rapor, jadi nilai rapormu terlihat konsisten.` });
+  }
   if (tka === "pending") n.push({ t: "warn", f: "TKA", x: "Nilai TKA yang kamu isi masih perkiraan. Ulangi asesmen setelah hasil resmi keluar." });
   if (a.medali1 === "Tidak Punya") n.push({ t: "warn", f: "Prestasi", x: "Belum ada sertifikat, jadi peluangmu bergantung penuh pada nilai." });
   else if (String(a.medali1).startsWith("Juara")) n.push({ t: "good", f: "Prestasi", x: `${a.medali1} jadi nilai tambah besar. Pastikan sertifikatnya diunggah di portofolio.` });

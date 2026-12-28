@@ -23,7 +23,7 @@ export default defineNuxtConfig({
   runtimeConfig: {
     public: {
       links: {
-        rankingSekolah: "https://sukseskuliah.com/top-1000-sma-di-indonesia",
+        rankingSekolah: "https://zebracross.id/top-1000-sekolah",
         prediksiProdi: "https://docs.google.com/spreadsheets/d/1dgtJ4e0jSyB0tqA0i17_ExeV6OZMqe5TpGgBjU8me1M/edit#gid=1611660956",
         komunitas: "",
         // Opsional: override link e-book lewat .env jika diperlukan
