@@ -2,8 +2,9 @@
 // Formulir bertahap. Semua pilihan 1–3 prodi terbuka gratis tanpa login.
 // - Langkah sekolah: autocomplete gabungan Top 1000 UTBK (Zebracross) & SIMT Kemendikdasmen.
 // - Langkah PTN & prodi: dropdown pencarian 146 PTN & 5.142 prodi SNBP.
-import { OPT, jumlahProdi, type Jawaban } from "#shared/utils/opsi";
+import { OPT, val, jumlahProdi, type Jawaban } from "#shared/utils/opsi";
 import { buatLangkah, type Item } from "~/utils/langkah";
+import { cariMapelPendukung, type KodeKurikulum } from "~/utils/mapel-pendukung";
 import {
   cariSekolah,
   cocokPersisSekolah,
@@ -58,6 +59,32 @@ function detailProdiUntuk(i: number): ProdiDetail | null {
   if (!namaPtn || !namaProdi) return null;
   return cariDetailProdi(namaPtn, namaProdi);
 }
+
+// Daftar mata pelajaran pendukung prodi berdasarkan Kepmendikdasmen Nomor 102/M/2025
+const kurikulumKode = computed<KodeKurikulum>(() => {
+  const kode = val("kurikulum", a.kurikulum);
+  return (kode || "merdeka") as KodeKurikulum;
+});
+
+const daftarMapelProdi = computed(() => {
+  const n = jumlahProdi(a);
+  const hasil: { prodi: string; kelompok: string; mapel: string }[] = [];
+  for (let i = 0; i < n; i++) {
+    const namaProdi = String(a[`prodi${i}`] || "").trim();
+    if (!namaProdi) continue;
+    const info = cariMapelPendukung(namaProdi, kurikulumKode.value);
+    hasil.push({ prodi: namaProdi, kelompok: info.kelompok, mapel: info.mapel });
+  }
+  return hasil;
+});
+
+const labelMapelDinamis = computed(() => {
+  const list = daftarMapelProdi.value;
+  if (!list.length) return "Rata-rata mapel pendukung prodi";
+  const unik = [...new Set(list.map(x => x.mapel))];
+  if (unik.length === 1) return `Rata-rata mapel pendukung (${unik[0]})`;
+  return "Rata-rata mapel pendukung prodi pilihanmu";
+});
 
 function formatKoma(x: number): string {
   return String(x).replace(".", ",");
@@ -277,8 +304,17 @@ function kembali() { kumpulkan(false); idx.value--; window.scrollTo({ top: 0 });
           Terdeteksi dari data Top 1000: <b>{{ a.sekolahInfo }}</b> → otomatis dipilih <b>{{ a.ranking }}</b>.
         </template>
         <template v-else>
-          <b>{{ a.sekolah }}</b> tidak ditemukan di daftar Top 1000 Zebracross/SIMT → otomatis dipilih <b>{{ LABEL_TIDAK_TOP_1000 }}</b>.
+          <b>{{ a.sekolah }}</b> tidak ditemukan di daftar Top 1000 UTBK 2022 / SIMT → otomatis dipilih <b>{{ LABEL_TIDAK_TOP_1000 }}</b>.
         </template>
+      </div>
+
+      <div v-if="langkah.id === 'nilai' && daftarMapelProdi.length" class="school-detect is-found">
+        <b>Mapel pendukung ({{ a.kurikulum || "Kurikulum Merdeka" }}):</b>
+        <ul style="margin:6px 0 0;padding-left:18px;display:grid;gap:4px">
+          <li v-for="(mp, mi) in daftarMapelProdi" :key="mi">
+            <b>{{ mp.prodi }}</b>: {{ mp.mapel }}
+          </li>
+        </ul>
       </div>
 
       <div :class="semuaIsian ? ['fields', langkah.cls] : 'items'">
@@ -333,7 +369,7 @@ function kembali() { kumpulkan(false); idx.value--; window.scrollTo({ top: 0 });
               Ditemukan di Top 1000 (<b>{{ labelSumber(sekolahDipilih) }}</b>). Ranking otomatis: <b>{{ kategoriRanking(peringkatTerbaik(sekolahDipilih)) }}</b>.
             </p>
             <p v-else-if="String(teks.sekolah || '').trim().length >= 3 && !saranSekolah.length" class="school-detect is-none">
-              Tidak ditemukan di daftar Top 1000 Zebracross/SIMT. Ranking otomatis: <b>{{ LABEL_TIDAK_TOP_1000 }}</b>.
+              Tidak ditemukan di daftar Top 1000 UTBK 2022 / SIMT. Ranking otomatis: <b>{{ LABEL_TIDAK_TOP_1000 }}</b>.
             </p>
           </div>
 
@@ -427,7 +463,7 @@ function kembali() { kumpulkan(false); idx.value--; window.scrollTo({ top: 0 });
           </div>
 
           <label v-else class="f">
-            <span>{{ it.label }} <small v-if="it.optional">(opsional)</small> <small v-if="it.small">{{ it.small }}</small></span>
+            <span>{{ it.k === 'mapel' ? labelMapelDinamis : it.label }} <small v-if="it.optional">(opsional)</small> <small v-if="it.small">{{ it.small }}</small></span>
             <input
               v-model="teks[it.k]"
               type="text"

@@ -5,6 +5,12 @@ export type Opsi = [string, number | string];
 export const OPT: Record<string, Opsi[]> = {
   akreditasi: [["A", 5], ["B", 3], ["C", 1], ["Belum Terakreditasi", 0]],
   ranking: [["1-100", 8], ["101-500", 7], ["501-750", 6], ["751-1000", 5], ["Tidak Masuk 1000 Besar", 2.5]],
+  kurikulum: [
+    ["Kurikulum Merdeka", "merdeka"],
+    ["Kurikulum 2013 – IPA", "k13_ipa"],
+    ["Kurikulum 2013 – IPS", "k13_ips"],
+    ["Kurikulum 2013 – Bahasa", "k13_bahasa"]
+  ],
   tkaIkut: [["Sudah, hasilnya sudah keluar", "ya"], ["Sudah ikut, hasil belum keluar", "pending"], ["Belum / tidak ikut TKA", "tidak"]],
   eligible: [["1", 5], ["2-10", 3.5], ["Lebih dari 10", 1]],
   medali1: [["Juara Kompetisi Level Internasional", 10], ["Juara Kompetisi Level Nasional", 9], ["Juara Kompetisi Level Provinsi", 8], ["Juara Kompetisi Level Kabupaten", 7], ["Finalis Level Nasional", 4], ["Finalis Level Provinsi", 3], ["Pemateri Workshop/Seminar", 5], ["Peserta Lomba/Workshop", 1], ["Ketua OSIS", 5], ["Tidak Punya", 0]],
