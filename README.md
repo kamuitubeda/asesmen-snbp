@@ -71,21 +71,25 @@ Saat ini hanya ada satu endpoint:
 
 ## Deployment
 
-### Opsi 1: Server Node.js / VPS (default)
+### Cloudflare Pages (default)
 
-Preset bawaan di `nuxt.config.ts` adalah `node-server`.
+Preset bawaan di `nuxt.config.ts` sudah diatur ke `cloudflare-pages`.
+
+1. Hubungkan repository ke **Cloudflare Pages**.
+2. Atur konfigurasi build:
+   - **Build command:** `npm run build`
+   - **Build output directory:** `dist`
+3. Endpoint `POST /api/skor` otomatis berjalan sebagai **Cloudflare Pages Function**.
+4. *(Opsional)* Tambahkan variabel `NUXT_PUBLIC_LINKS_*` di dashboard Cloudflare Pages → *Settings → Environment variables* jika ingin mengubah link tanpa edit kode.
+5. *(Opsional)* Untuk proteksi anti-spam tambahan di luar rate limit in-memory, aktifkan *Rate Limiting Rules* di dashboard Cloudflare.
+
+### Server Node.js / VPS (alternatif)
+
+Jika ingin menjalankan di VPS sendiri, ubah `nitro.preset` di `nuxt.config.ts` menjadi `"node-server"`, lalu jalankan:
 
 ```bash
 npm run build
 npm run start
 ```
 
-Untuk panduan Nginx/PM2/CloudPanel, lihat `PANDUAN-DEPLOY.md` dan `PANDUAN-CLOUDPANEL.md` *(catatan: abaikan bagian setup database, SMTP, dan Google OAuth karena sudah tidak digunakan)*.
-
-### Opsi 2: Cloudflare Pages (direkomendasikan untuk trafik gratis & praktis)
-
-1. Ubah `nitro.preset` di `nuxt.config.ts` dari `"node-server"` menjadi `"cloudflare-pages"`.
-2. Di Cloudflare Pages, atur:
-   - **Build command:** `npm run build`
-   - **Build output directory:** `dist`
-3. Endpoint `POST /api/skor` otomatis berjalan sebagai Cloudflare Pages Function. Untuk proteksi anti-spam tambahan, aktifkan *Rate Limiting Rules* di dashboard Cloudflare.
+Untuk panduan Nginx/PM2/CloudPanel, lihat `PANDUAN-DEPLOY.md` dan `PANDUAN-CLOUDPANEL.md` *(abaikan bagian setup database, SMTP, dan Google OAuth karena sudah tidak digunakan)*.
