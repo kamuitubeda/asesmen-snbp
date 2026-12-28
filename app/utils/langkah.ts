@@ -15,7 +15,12 @@ export interface Langkah {
 
 const pilihan = (k: string, label: string, opt: string, extra: Partial<Item> = {}): Item => ({ k, label, type: "choice", opt, ...extra });
 const tkaAda = (a: Jawaban) => statusTka(a) !== "tidak";
-const namaProdi = (a: Jawaban, i: number) => a["prodi" + i] || `prodi pilihan ${i + 1}`;
+const namaProdi = (a: Jawaban, i: number) => {
+  const prodi = a["prodi" + i];
+  const ptn = a["ptn" + i];
+  if (prodi && ptn) return `${prodi} – ${ptn}`;
+  return prodi || `prodi pilihan ${i + 1}`;
+};
 const tautan = (href: string, teks: string) => `<a href="${href}" target="_blank" rel="noopener">${teks}</a>`;
 
 export function buatLangkah(links: { rankingSekolah: string; prediksiProdi: string }): Langkah[] {

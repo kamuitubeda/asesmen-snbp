@@ -112,7 +112,9 @@ function esc(s: unknown) {
     <section class="card">
       <span class="section-tag">Analisis per prodi</span>
       <div v-if="nP > 1" class="tabs" role="tablist">
-        <button v-for="r in hasil" :key="r.i" class="tab" role="tab" :aria-selected="tab === r.i" @click="tab = r.i">{{ a["prodi" + r.i] }}</button>
+        <button v-for="r in hasil" :key="r.i" class="tab" role="tab" :aria-selected="tab === r.i" @click="tab = r.i">
+          {{ a["prodi" + r.i] }}<template v-if="a['ptn' + r.i]"> · {{ a["ptn" + r.i] }}</template>
+        </button>
       </div>
       <div class="block" role="tabpanel" :style="{ '--tier': aktifT.color, '--p': bulat(aktifR.P), gap: '18px' }">
         <div class="result-head">
